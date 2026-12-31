@@ -24,7 +24,7 @@ share.onclick=async()=>{let url=location.href.split('#')[0];if(active!='全部')
 </script><style>
 article{max-width:850px;margin:auto;background:white;min-height:100vh;padding:0 clamp(15px,4vw,40px) 60px}article header{position:sticky;top:0;background:white;border-bottom:1px solid #ddd;padding:10px 0;z-index:2}article header a{border:none;font-size:14px}article h1{margin:22px 0 6px;line-height:1.4}article h1:before{display:none}article p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.95;margin:15px 0}article img{display:block;width:100%;height:auto;border:1px solid #ddd;margin-bottom:10px}article label{display:flex;align-items:center;gap:10px;position:sticky;top:69px;background:white;padding:10px 0}article input{width:85px;margin:0;padding:8px}article figure{margin:0;scroll-margin-top:135px}article button{background:#edf5f1;color:#17594d}article small{display:block;margin-bottom:15px}#bodyText{font-size:17px}article header button{padding:10px}
 </style>
-<article hidden><header><button id=backBtn>‹ 目录</button><button id=fontBtn>大字</button><button id=copyBtn>分享</button><a id=official target="_blank" rel="noreferrer">官网原文 ↗</a></header><h1 id=docTitle></h1><small id=meta></small><div id=bodyText></div></article>
+<article hidden><header><button id=backBtn>‹ 目录</button><button id=fontBtn>大字</button><button id=copyBtn>分享</button><a id=official target="_blank" rel="noreferrer">官网原文 ↗</a></header><h1 id=docTitle></h1><small id=meta></small><div id=bodyText></div><footer style="margin-top:28px;padding:0"><a id="sourceEnd" target="_blank" rel="noopener noreferrer" style="padding:18px 0"><span>核对官网原文<small id="sourceHost" style="margin:4px 0 0;overflow-wrap:anywhere"></small></span><span aria-hidden="true">↗</span></a></footer></article>
 <script>
 const [backBtn,fontBtn,copyBtn,official,docTitle,meta]=['backBtn','fontBtn','copyBtn','official','docTitle','meta'].map(id=>document.getElementById(id));const article=document.querySelector('article'),main=document.querySelector('main'),txt=document.getElementById('bodyText');
 let lastY=0,cache=new Map(),serial=0;
@@ -35,7 +35,7 @@ const was=!article.hidden;article.hidden=true;main.hidden=false;document.title='
 if(was)scrollTo(0,lastY);else init();return}
 if(!main.hidden)lastY=scrollY;
 main.hidden=true;article.hidden=false;scrollTo(0,0);
-const [t,m,k,url]=docs[id];document.title=t+' · 授信外规速查';docTitle.textContent=t;official.href=url;meta.textContent=m+' · 站内阅读版，引用请核对官网';
+const [t,m,k,url]=docs[id];document.title=t+' · 授信外规速查';docTitle.textContent=t;official.href=url;document.getElementById('sourceEnd').href=url;document.getElementById('sourceHost').textContent=new URL(url).hostname;meta.textContent=m+' · 站内阅读版，引用请核对官网';
 txt.textContent='正在加载正文…';fontBtn.hidden=true;copyBtn.textContent="分享";
 function show(o){
 if(v!==serial)return;txt.replaceChildren();cache.set(id,o);
@@ -55,4 +55,5 @@ fontBtn.onclick=()=>{let big=fontBtn.textContent==='大字';txt.style.fontSize=b
 copyBtn.onclick=async()=>{try{if(navigator.share)return await navigator.share({title:document.title,url:location.href});await navigator.clipboard.writeText(location.href);copyBtn.textContent='已复制';setTimeout(()=>copyBtn.textContent='分享',1500)}catch(e){if(e.name!=='AbortError')prompt('复制原文链接',location.href)}};
 window.onhashchange=route;route()
 </script></html>
+
 
