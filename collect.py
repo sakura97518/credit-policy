@@ -7,6 +7,7 @@ out.mkdir(exist_ok=True)
 docs=json.loads(re.search(r'const docs=(.*?), groups=',Path('index.html').read_text()).group(1))
 def get(i):
     title,_,_,url=docs[i]
+    url={9:'https://xxgk.mot.gov.cn/jigou/fgs/202006/t20200623_3308239.html',12:'https://www.mem.gov.cn/gk/gwgg/agwzlfl/zjl_01/201505/t20150527_233724.shtml'}.get(i,url)
     path=out/f'{i}.json'
     if path.exists():return
     try:
@@ -35,6 +36,8 @@ def get(i):
             if begin==start and start>0 and '章' in lines[start-1]:begin-=1
             end=max(j for j,l in enumerate(lines) if re.search('施行|实施|废止|执行|金融监管总局|2024年7月|有效期|生效|施行之日',l) or re.match(r'第[一二三四五六七八九十百 ]+条',l))
             lines=lines[begin:end+1]
+            limit={12:'第四十条',9:'第七十九条'}.get(i)
+            if limit:lines=lines[:next(j for j,l in enumerate(lines) if l.startswith(limit))+1]
             txt=''.join(lines)
             assert len(txt)>900 and (i==2 or '第十条' in txt.replace(' ',' ' ).replace(' ','')),len(txt)
             obj={'lines':lines}
@@ -42,5 +45,11 @@ def get(i):
         path.write_text(json.dumps(obj,ensure_ascii=False))
         print('OK',i)
     except Exception as e:print('ERROR',i,str(e)[:160])
+p=out/'15.json'
+if p.exists():
+    z=json.loads(p.read_text())
+    if '分享：' in z['lines']:
+        z['lines']=z['lines'][:z['lines'].index('分享：')]
+        p.write_text(json.dumps(z,ensure_ascii=False))
 with concurrent.futures.ThreadPoolExecutor(5) as pool:list(pool.map(get,range(len(docs))))
 
