@@ -1,0 +1,30 @@
+name: Prepare reader
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/read.yml']
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python -m venv /tmp/reader
+          /tmp/reader/bin/pip install requests==2.32.5 beautifulsoup4==4.14.2 pymupdf==1.26.6
+          /tmp/reader/bin/python collect.py
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config user.name 'github-actions[bot]'
+          git add reader
+          git diff --cached --quiet && exit 0
+          git commit -m 'Add offline reading copies of official documents'
+          gh auth setup-git
+          git push origin HEAD:main
